@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RSCA вопросник</title>
+  <link rel="stylesheet" href="css/mobile.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="app" class="mobile-app">
+
+  <!-- Header -->
+  <div class="header">
+    <button class="header-back" @click="goBack">&#8592;</button>
+    <div class="header-title">
+      <div class="header-title-main">RSCA {{ lang === 'ru' ? 'вопросник' : 'savolnoma' }}</div>
+    </div>
+    <div class="lang-switcher">
+      <button class="lang-btn" :class="{ active: lang === 'ru' }" @click="lang = 'ru'">РУ</button>
+      <button class="lang-btn" :class="{ active: lang === 'uz' }" @click="lang = 'uz'">UZ</button>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>{{ lang === 'ru' ? 'Заполнение анкеты' : 'Anketa to\'ldirish' }}</span>
+      <span class="progress-count">{{ answeredCount }} / {{ totalQuestions }}</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <div class="questions-list">
+    <template v-for="(section, si) in sections" :key="si">
+      <div class="section-header" @click="section.open = !section.open">
+        <span class="section-header-num">{{ si + 1 }}</span>
+        <span class="section-header-text">{{ section.title[lang] }}</span>
+        <span class="section-chevron" :class="{ open: section.open }"></span>
+      </div>
+
+      <template v-if="section.open">
+        <div class="question-card" v-for="(q, qi) in section.questions" :key="si + '-' + qi">
+          <div class="question-number">{{ q.num }}</div>
+          <div class="question-text">{{ q.text[lang] }}</div>
+
+          <!-- Radio (single select) -->
+          <template v-if="q.type === 'radio'">
+            <div class="radio-group">
+              <div
+                class="radio-option"
+                v-for="(opt, oi) in q.options"
+                :key="oi"
+                :class="{ selected: answers[q.id] === oi }"
+                @click="answers[q.id] = oi"
+              >
+                <div class="radio-circle"></div>
+                <div class="radio-label">{{ opt[lang] }}</div>
+              </div>
+            </div>
+          </template>
+
+          <!-- Checkbox (multi select) -->
+          <template v-if="q.type === 'checkbox'">
+            <div class="radio-group">
+              <div
+                class="radio-option checkbox-option"
+                v-for="(opt, oi) in q.options"
+                :key="oi"
+                :class="{ selected: checkAnswers[q.id] && checkAnswers[q.id][oi] }"
+                @click="toggleCheck(q.id, oi)"
+              >
+                <div class="check-box"><span v-if="checkAnswers[q.id] && checkAnswers[q.id][oi]">&#10003;</span></div>
+                <div class="radio-label">{{ opt[lang] }}</div>
+              </div>
+            </div>
+            <!-- "Другое" text field for checkbox questions -->
+            <div v-if="q.hasOther" style="margin-top:4px;">
+              <input
+                type="text"
+                class="other-input"
+                :placeholder="lang === 'ru' ? 'Другое...' : 'Boshqalar...'"
+                v-model="otherTexts[q.id]"
+              >
+            </div>
+          </template>
+
+          <!-- Comment field -->
+          <div v-if="q.commentLabel" style="margin-top:10px;">
+            <div class="comment-label">{{ q.commentLabel[lang] }}</div>
+            <textarea
+              class="question-comment"
+              :placeholder="lang === 'ru' ? 'Введите текст...' : 'Matn kiriting...'"
+              v-model="comments[q.id]"
+            ></textarea>
+          </div>
+        </div>
+      </template>
+    </template>
+
+    <!-- Final field -->
+    <div class="question-card">
+      <div class="question-text">{{ lang === 'ru' ? 'Анкета заполнена с кем:' : 'Savolnoma kim bilan to\'ldirildi:' }}</div>
+      <textarea
+        class="question-comment"
+        :placeholder="lang === 'ru' ? 'ФИО...' : 'F.I.Sh...'"
+        v-model="filledWith"
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- Bottom Button -->
+  <div class="bottom-bar">
+    <button class="btn btn-primary" @click="save">{{ lang === 'ru' ? 'Сохранить анкету' : 'Anketani saqlash' }}</button>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>
+const { createApp, reactive } = Vue;
+
+/* =====================================================
+   RSCA QUESTIONNAIRE DATA
+   Based on "Общее руководство по мониторингу v2 Даша"
+   ===================================================== */
+
+const sectionsData = [
+  // ——— SECTION 1 ———
+  {
+    title: {
+      ru: 'Финансовое состояние и показатели деятельности',
+      uz: 'Moliyaviy holat va faoliyat ko\'rsatkichlari'
+    },
+    open: true,
+    questions: [
+      {
+        id: '1.1', num: '1.1', type: 'radio',
+        text: {
+          ru: 'Как изменились доходы вашей компании за последние 6 месяцев?',
+          uz: 'Kompaniyangizning so\'nggi 6 oy ichida tushumlari qanday o\'zgarish ko\'rsatdi?'
+        },
+        options: [
+          { ru: 'Увеличились', uz: 'Ko\'paydi' },
+          { ru: 'Не изменились', uz: 'O\'zgarmadi' },
+          { ru: 'Уменьшились', uz: 'Kamaydi' }
+        ],
+        commentLabel: { ru: 'Примечание', uz: 'Izoh' }
+      },
+      {
+        id: '1.2', num: '1.2', type: 'radio',
+        text: {
+          ru: 'Какова динамика рентабельности за последние 12 месяцев?',
+          uz: 'Foyda marjasi so\'nggi 12 oy ichida qanday tendensiyaga ega?'
+        },
+        options: [
+          { ru: 'Стабильная', uz: 'Barqaror' },
+          { ru: 'Рост', uz: 'O\'sish' },
+          { ru: 'Снижение', uz: 'Pasayish' }
+        ],
+        commentLabel: { ru: 'Причина', uz: 'Sababi' }
+      },
+      {
+        id: '1.3', num: '1.3', type: 'radio',
+        text: {
+          ru: 'Как изменяется себестоимость продукции?',
+          uz: 'Mahsulot tannarxi qanday o\'zgarishlarni ko\'rsatmoqda?'
+        },
+        options: [
+          { ru: 'Выросла', uz: 'Oshdi' },
+          { ru: 'Не изменилась', uz: 'O\'zgarmadi' },
+          { ru: 'Снизилась', uz: 'Pasaydi' }
+        ],
+        commentLabel: { ru: 'Основные причины', uz: 'Asosiy sabablar' }
+      },
+      {
+        id: '1.4', num: '1.4', type: 'radio',
+        text: {
+          ru: 'Какова динамика цен экспортируемой продукции?',
+          uz: 'Eksport qilinayotgan mahsulotlar narxlari qanday tendensiyaga ega?'
+        },
+        options: [
+          { ru: 'Повысились', uz: 'Ko\'tarildi' },
+          { ru: 'Остались стабильными', uz: 'Barqaror qoldi' },
+          { ru: 'Снизились', uz: 'Pasaydi' }
+        ],
+        commentLabel: { ru: 'Рыночные условия или другие причины', uz: 'Bozor sharoiti yoki boshqa sabablar' }
+      },
+      {
+        id: '1.5', num: '1.5', type: 'radio',
+        text: {
+          ru: 'Как изменяются цены на импортируемое сырьё?',
+          uz: 'Import qilinayotgan xomashyo narxlari qanday o\'zgarishlarni ko\'rsatmoqda?'
+        },
+        options: [
+          { ru: 'Повысились', uz: 'Ko\'tarildi' },
+          { ru: 'Остались стабильными', uz: 'Barqaror qoldi' },
+          { ru: 'Снизились', uz: 'Pasaydi' }
+        ],
+        commentLabel: { ru: 'Причина изменения', uz: 'O\'zgarish sababi' }
+      },
+      {
+        id: '1.6', num: '1.6', type: 'radio',
+        text: {
+          ru: 'Как вы оцениваете финансовую устойчивость вашей компании?',
+          uz: 'Kompaniyangizning moliyaviy barqarorligini qanday baholaysiz?'
+        },
+        options: [
+          { ru: 'Стабильная', uz: 'Barqaror' },
+          { ru: 'Средне рискованная', uz: 'O\'rta darajada xavfli' },
+          { ru: 'Ухудшилась', uz: 'Yomonlashgan' }
+        ],
+        commentLabel: { ru: 'Примечание', uz: 'Izoh' }
+      }
+    ]
+  },
+
+  // ——— SECTION 2 ———
+  {
+    title: {
+      ru: 'Дебиторская и кредиторская задолженность',
+      uz: 'Debitorlik va kreditorlik qarzlari'
+    },
+    open: false,
+    questions: [
+      {
+        id: '2.1', num: '2.1', type: 'radio',
+        text: {
+          ru: 'Как изменяется объём вашей дебиторской задолженности?',
+          uz: 'Debitorlik qarzlaringiz hajmi qanday o\'zgarmoqda?'
+        },
+        options: [
+          { ru: 'Увеличивается', uz: 'Ko\'paymoqda' },
+          { ru: 'Стабильный', uz: 'Barqaror' },
+          { ru: 'Уменьшается', uz: 'Kamaymoqda' }
+        ],
+        commentLabel: { ru: 'Причина', uz: 'Sababi' }
+      },
+      {
+        id: '2.2', num: '2.2', type: 'radio',
+        text: {
+          ru: 'Каково состояние сроков погашения вашей дебиторской задолженности?',
+          uz: 'Debitorlik qarzlaringizning qaytarilish muddati qanday holatda?'
+        },
+        options: [
+          { ru: 'В срок', uz: 'O\'z vaqtida' },
+          { ru: 'Имеются задержки', uz: 'Kechikishlar mavjud' },
+          { ru: 'Имеется полностью непогашенная задолженность', uz: 'To\'liq qaytarilmagan qarzlar mavjud' }
+        ],
+        commentLabel: { ru: 'Примечание', uz: 'Izoh' }
+      },
+      {
+        id: '2.3', num: '2.3', type: 'radio',
+        text: {
+          ru: 'Как изменяется объём вашей кредиторской задолженности?',
+          uz: 'Kreditorlik qarzlaringiz hajmi qanday o\'zgarish ko\'rsatmoqda?'
+        },
+        options: [
+          { ru: 'Увеличивается', uz: 'Ko\'paymoqda' },
+          { ru: 'Стабильный', uz: 'Barqaror' },
+          { ru: 'Уменьшается', uz: 'Kamaymoqda' }
+        ],
+        commentLabel: { ru: 'Причина', uz: 'Sababi' }
+      },
+      {
+        id: '2.4', num: '2.4', type: 'radio',
+        text: {
+          ru: 'Как осуществляются ваши платежи по кредиторской задолженности?',
+          uz: 'Kreditorlik qarzlar bo\'yicha to\'lovlaringiz qanday amalga oshirilmoqda?'
+        },
+        options: [
+          { ru: 'По плану', uz: 'Reja asosida' },
+          { ru: 'С задержками', uz: 'Kechikishlar bilan' },
+          { ru: 'Без плана', uz: 'Rejasiz' }
+        ],
+        commentLabel: { ru: 'Примечание', uz: 'Izoh' }
+      },
+      {
+        id: '2.5', num: '2.5', type: 'radio',
+        text: {
+          ru: 'Как вы управляете балансом между дебиторской и кредиторской задолженностью?',
+          uz: 'Debitor va kreditorlik qarzlar o\'rtasidagi muvozanatni qanday boshqarasiz?'
+        },
+        options: [
+          { ru: 'Через специальную систему контроля', uz: 'Maxsus nazorat tizimi orqali' },
+          { ru: 'Под внутренним контролем менеджеров', uz: 'Ichki menejerlar nazorati bilan' },
+          { ru: 'Другое', uz: 'Boshqalar' }
+        ],
+        commentLabel: null
+      }
+    ]
+  },
+
+  // ——— SECTION 3 ———
+  {
+    title: {
+      ru: 'Использование кредита и результаты',
+      uz: 'Kreditdan foydalanish va natijalar'
+    },
+    open: false,
+    questions: [
+      {
+        id: '3.1', num: '3.1', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'В каких целях используются полученные кредитные средства?',
+          uz: 'Olingan kredit mablag\'lari qanday maqsadlarda ishlatilmoqda?'
+        },
+        options: [
+          { ru: 'Расширение производства', uz: 'Ishlab chiqarishni kengaytirish' },
+          { ru: 'Закупка сырья', uz: 'Xomashyo xaridi' },
+          { ru: 'Увеличение объёмов экспорта', uz: 'Eksport hajmini oshirish' },
+          { ru: 'Покупка нового оборудования', uz: 'Yangi uskunalar xaridi' },
+          { ru: 'Рефинансирование задолженности', uz: 'Qarzni qayta moliyalashtirish' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '3.2', num: '3.2', type: 'radio',
+        text: {
+          ru: 'Привело ли использование кредитных средств к ожидаемым результатам?',
+          uz: 'Kredit mablag\'laridan foydalanish kutilgan natijalarga olib keldimi?'
+        },
+        options: [
+          { ru: 'Да', uz: 'Ha' },
+          { ru: 'Нет', uz: 'Yo\'q' }
+        ],
+        commentLabel: { ru: 'Примечание', uz: 'Izoh' }
+      },
+      {
+        id: '3.3', num: '3.3', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'С какими проблемами вы столкнулись в процессе использования кредита?',
+          uz: 'Kreditdan foydalanish jarayonida qanday muammolarga duch keldingiz?'
+        },
+        options: [
+          { ru: 'Снижение рыночного спроса', uz: 'Bozor talabining pasayishi' },
+          { ru: 'Проблемы с сырьём или логистикой', uz: 'Xomashyo yoki logistika muammolari' },
+          { ru: 'Незапланированные расходы', uz: 'Rejalashtirilmagan xarajatlar' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '3.4', num: '3.4', type: 'radio',
+        text: {
+          ru: 'Считаете ли вы, что выплаты по кредиту осуществляются согласно графику?',
+          uz: 'Kredit to\'lovlari jadval asosida amalga oshirilmoqda, deb hisoblaysizmi?'
+        },
+        options: [
+          { ru: 'Да', uz: 'Ha' },
+          { ru: 'Нет', uz: 'Yo\'q' }
+        ],
+        commentLabel: { ru: 'Причина', uz: 'Sababi' }
+      }
+    ]
+  },
+
+  // ——— SECTION 4 ———
+  {
+    title: {
+      ru: 'Финансовый риск',
+      uz: 'Moliyaviy risk'
+    },
+    open: false,
+    questions: [
+      {
+        id: '4.1', num: '4.1', type: 'radio',
+        text: {
+          ru: 'Каков показатель краткосрочной ликвидности компании?',
+          uz: 'Kompaniyaning qisqa muddatli likvidlik ko\'rsatkichi qanday?'
+        },
+        options: [
+          { ru: 'Стабильный', uz: 'Barqaror' },
+          { ru: 'Средний уровень', uz: 'O\'rta darajada' },
+          { ru: 'Проблемный', uz: 'Muammoli' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '4.2', num: '4.2', type: 'radio',
+        text: {
+          ru: 'Как изменяется процентная нагрузка по кредитным обязательствам?',
+          uz: 'Kredit qarzlari bo\'yicha foiz yuklamasi qanday o\'zgarishda?'
+        },
+        options: [
+          { ru: 'Снижается', uz: 'Pasaymoqda' },
+          { ru: 'Стабильная', uz: 'Barqaror' },
+          { ru: 'Увеличивается', uz: 'Oshmoqda' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '4.3', num: '4.3', type: 'radio',
+        text: {
+          ru: 'Как задолженность в иностранной валюте влияет на финансовую устойчивость компании?',
+          uz: 'Xorijiy valyutadagi qarzlar kompaniya moliyaviy barqarorligiga qanday ta\'sir qilmoqda?'
+        },
+        options: [
+          { ru: 'Негативно (10 баллов)', uz: 'Salbiy (10 ball)' },
+          { ru: 'Нейтрально (5 баллов)', uz: 'Neytral (5 ball)' },
+          { ru: 'Позитивно (0 баллов)', uz: 'Ijobiy (0 ball)' }
+        ],
+        commentLabel: null
+      }
+    ]
+  },
+
+  // ——— SECTION 5 ———
+  {
+    title: {
+      ru: 'Кредитное обеспечение',
+      uz: 'Kredit ta\'minotlari'
+    },
+    open: false,
+    questions: [
+      {
+        id: '5.1', num: '5.1', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Какие активы предоставлены в качестве кредитного обеспечения?',
+          uz: 'Kredit ta\'minoti sifatida qaysi aktivlar taqdim etilgan?'
+        },
+        options: [
+          { ru: 'Недвижимость', uz: 'Ko\'chmas mulk' },
+          { ru: 'Оборудование и техника', uz: 'Uskunalar va texnika' },
+          { ru: 'Ценные бумаги', uz: 'Qimmatli qog\'ozlar' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '5.2', num: '5.2', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Кто оценивал стоимость активов, предоставленных в качестве обеспечения?',
+          uz: 'Ta\'minot sifatida taqdim etilgan aktivlarning qiymatini kim baholagan?'
+        },
+        options: [
+          { ru: 'Независимый оценщик', uz: 'Mustaqil baholovchi' },
+          { ru: 'Сотрудники компании', uz: 'Kompaniya ichki xodimlari' },
+          { ru: 'Банковский оценщик', uz: 'Bank baholovchisi' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '5.3', num: '5.3', type: 'radio',
+        text: {
+          ru: 'Изменилась ли стоимость активов, предоставленных в качестве обеспечения, за последние 12 месяцев?',
+          uz: 'Ta\'minot sifatida taqdim etilgan aktivlar qiymati so\'nggi 12 oy ichida o\'zgardimi?'
+        },
+        options: [
+          { ru: 'Да', uz: 'Ha' },
+          { ru: 'Нет', uz: 'Yo\'q' }
+        ],
+        commentLabel: { ru: 'Если «Да», причина изменения', uz: 'Agar "Ha", o\'zgarish sababi' }
+      },
+      {
+        id: '5.4', num: '5.4', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Как кредитное обеспечение влияет на основную деятельность вашей компании?',
+          uz: 'Kredit ta\'minotlari kompaniyangiz asosiy faoliyatiga qanday ta\'sir ko\'rsatmoqda?'
+        },
+        options: [
+          { ru: 'Не влияет на производство', uz: 'Ishlab chiqarishga ta\'sir qilmaydi' },
+          { ru: 'Использование активов ограничено', uz: 'Aktivlardan foydalanish cheklangan' },
+          { ru: 'Увеличивает себестоимость продукции', uz: 'Mahsulot tannarxini oshiradi' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '5.5', num: '5.5', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Какие рисковые факторы связаны с обеспечивающими активами?',
+          uz: 'Ta\'minot aktivlari bilan bog\'liq xavf omillari qanday?'
+        },
+        options: [
+          { ru: 'Износ активов', uz: 'Aktivlarning eskirishi' },
+          { ru: 'Снижение рыночной стоимости', uz: 'Bozor narxining pasayishi' },
+          { ru: 'Юридические споры', uz: 'Yuridik nizolar' }
+        ],
+        commentLabel: null
+      }
+    ]
+  },
+
+  // ——— SECTION 6 ———
+  {
+    title: {
+      ru: 'Состояние поручителей',
+      uz: 'Kafillar holati'
+    },
+    open: false,
+    questions: [
+      {
+        id: '6.1', num: '6.1', type: 'radio',
+        text: {
+          ru: 'Является ли финансовое состояние поручителей по кредиту стабильным?',
+          uz: 'Kredit bo\'yicha taqdim etilgan kafillarning moliyaviy holati barqarormi?'
+        },
+        options: [
+          { ru: 'Да', uz: 'Ha' },
+          { ru: 'Нет', uz: 'Yo\'q' }
+        ],
+        commentLabel: { ru: 'Если «Нет», причины', uz: 'Agar "Yo\'q", sabablar' }
+      },
+      {
+        id: '6.2', num: '6.2', type: 'radio',
+        text: {
+          ru: 'Имеют ли поручители возможность выполнять свои обязательства?',
+          uz: 'Kafillar o\'z majburiyatlarini bajarish imkoniyatiga egami?'
+        },
+        options: [
+          { ru: 'Да', uz: 'Ha' },
+          { ru: 'Нет', uz: 'Yo\'q' }
+        ],
+        commentLabel: { ru: 'Примечание', uz: 'Izoh' }
+      },
+      {
+        id: '6.3', num: '6.3', type: 'radio',
+        text: {
+          ru: 'Проводилась ли дополнительная юридическая или финансовая проверка поручителей?',
+          uz: 'Kafillar bo\'yicha qo\'shimcha yuridik yoki moliyaviy tekshiruv o\'tkazilganmi?'
+        },
+        options: [
+          { ru: 'Да', uz: 'Ha' },
+          { ru: 'Нет', uz: 'Yo\'q' }
+        ],
+        commentLabel: { ru: 'Детали', uz: 'Tafsilotlar' }
+      },
+      {
+        id: '6.4', num: '6.4', type: 'radio',
+        text: {
+          ru: 'Имеется ли взаимосвязь поручителей с деятельностью вашей компании?',
+          uz: 'Kafillarning kompaniyangiz faoliyatiga bog\'liqligi bormi?'
+        },
+        options: [
+          { ru: 'Да', uz: 'Ha' },
+          { ru: 'Нет', uz: 'Yo\'q' }
+        ],
+        commentLabel: { ru: 'Детали', uz: 'Tafsilotlar' }
+      },
+      {
+        id: '6.5', num: '6.5', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Какие рисковые факторы связаны с поручителями?',
+          uz: 'Kafillar bilan bog\'liq xavf omillari qanday?'
+        },
+        options: [
+          { ru: 'Финансовые проблемы', uz: 'Moliyaviy muammolar' },
+          { ru: 'Юридические вопросы', uz: 'Yuridik masalalar' }
+        ],
+        commentLabel: null
+      }
+    ]
+  },
+
+  // ——— SECTION 7 ———
+  {
+    title: {
+      ru: 'Финансовые риски и угрозы',
+      uz: 'Moliyaviy risk va xavflar'
+    },
+    open: false,
+    questions: [
+      {
+        id: '7.1', num: '7.1', type: 'radio',
+        text: {
+          ru: 'Как вы оцениваете финансовые риски?',
+          uz: 'Moliyaviy risklarni qanday baholaysiz?'
+        },
+        options: [
+          { ru: 'Низкий уровень', uz: 'Past darajada' },
+          { ru: 'Средний уровень', uz: 'O\'rta darajada' },
+          { ru: 'Высокий уровень', uz: 'Yuqori darajada' }
+        ],
+        commentLabel: { ru: 'Причина', uz: 'Sababi' }
+      },
+      {
+        id: '7.2', num: '7.2', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'С какими основными финансовыми рисковыми факторами вы столкнулись?',
+          uz: 'Siz duch kelgan asosiy moliyaviy xavf omillari qaysilar?'
+        },
+        options: [
+          { ru: 'Изменение валютного курса', uz: 'Valyuta kursining o\'zgarishi' },
+          { ru: 'Повышение процентных ставок', uz: 'Foiz stavkalari oshishi' },
+          { ru: 'Ухудшение рыночных условий', uz: 'Bozor sharoitlarining yomonlashuvi' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '7.3', num: '7.3', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Какие стратегии вы применяете для управления финансовыми рисками?',
+          uz: 'Moliyaviy xavflarni boshqarish uchun qanday strategiyalarni qo\'llaysiz?'
+        },
+        options: [
+          { ru: 'Страхование', uz: 'Sug\'urtalash' },
+          { ru: 'Диверсификация кредитов', uz: 'Kreditlarning diversifikatsiyasi' },
+          { ru: 'Сокращение расходов', uz: 'Xarajatlarni qisqartirish' }
+        ],
+        commentLabel: null
+      }
+    ]
+  },
+
+  // ——— SECTION 8 ———
+  {
+    title: {
+      ru: 'Операционные риски и угрозы',
+      uz: 'Operatsion risk va xavflar'
+    },
+    open: false,
+    questions: [
+      {
+        id: '8.1', num: '8.1', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Какие операционные рисковые факторы присутствуют на вашем предприятии?',
+          uz: 'Korxonangizda qanday operatsion xavf omillari mavjud?'
+        },
+        options: [
+          { ru: 'Нехватка рабочей силы', uz: 'Ishchi kuchining yetishmasligi' },
+          { ru: 'Износ оборудования и технологий', uz: 'Uskuna va texnologiyalarning eskirishi' },
+          { ru: 'Логистические проблемы', uz: 'Logistik muammolar' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '8.2', num: '8.2', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Как операционные риски влияют на деятельность предприятия?',
+          uz: 'Operatsion xavflar korxona faoliyatiga qanday ta\'sir ko\'rsatmoqda?'
+        },
+        options: [
+          { ru: 'Снижают производство', uz: 'Ishlab chiqarishni kamaytirmoqda' },
+          { ru: 'Влияют на качество продукции', uz: 'Mahsulot sifatiga ta\'sir qilmoqda' },
+          { ru: 'Увеличивают расходы', uz: 'Xarajatlarni oshirmoqda' }
+        ],
+        commentLabel: null
+      },
+      {
+        id: '8.3', num: '8.3', type: 'checkbox', hasOther: true,
+        text: {
+          ru: 'Какие меры вы принимаете для снижения операционных рисков?',
+          uz: 'Operatsion xavflarni kamaytirish bo\'yicha qanday choralar ko\'ryapsiz?'
+        },
+        options: [
+          { ru: 'Внедрение новых технологий', uz: 'Yangi texnologiyalar joriy etish' },
+          { ru: 'Повышение квалификации сотрудников', uz: 'Xodimlar malakasini oshirish' },
+          { ru: 'Диверсификация цепочки поставок', uz: 'Ta\'minot zanjirini diversifikatsiya qilish' }
+        ],
+        commentLabel: null
+      }
+    ]
+  }
+];
+
+createApp({
+  data() {
+    return {
+      lang: 'ru',
+      sections: sectionsData,
+      answers: reactive({}),       // for radio: { '1.1': 0, '1.2': 2, ... }
+      checkAnswers: reactive({}),  // for checkbox: { '3.1': { 0: true, 2: true }, ... }
+      comments: reactive({}),      // { '1.1': 'text', ... }
+      otherTexts: reactive({}),    // { '3.1': 'some other text', ... }
+      filledWith: ''
+    };
+  },
+  computed: {
+    totalQuestions() {
+      let count = 0;
+      this.sections.forEach(s => { count += s.questions.length; });
+      return count;
+    },
+    answeredCount() {
+      let count = 0;
+      this.sections.forEach(s => {
+        s.questions.forEach(q => {
+          if (q.type === 'radio' && this.answers[q.id] !== undefined && this.answers[q.id] !== null) {
+            count++;
+          } else if (q.type === 'checkbox') {
+            const ca = this.checkAnswers[q.id];
+            if (ca && Object.values(ca).some(v => v)) count++;
+            else if (this.otherTexts[q.id] && this.otherTexts[q.id].trim()) count++;
+          }
+        });
+      });
+      return count;
+    },
+    progressPercent() {
+      return Math.round((this.answeredCount / this.totalQuestions) * 100);
+    }
+  },
+  methods: {
+    toggleCheck(qId, optIdx) {
+      if (!this.checkAnswers[qId]) {
+        this.checkAnswers[qId] = reactive({});
+      }
+      this.checkAnswers[qId][optIdx] = !this.checkAnswers[qId][optIdx];
+    },
+    goBack() {
+      window.location.href = 'index.html';
+    },
+    save() {
+      if (this.answeredCount < this.totalQuestions) {
+        const remaining = this.totalQuestions - this.answeredCount;
+        const msg = this.lang === 'ru'
+          ? `Не все вопросы заполнены (осталось: ${remaining}). Сохранить как черновик?`
+          : `Barcha savollarga javob berilmagan (qoldi: ${remaining}). Qoralama sifatida saqlansinmi?`;
+        if (!confirm(msg)) return;
+      }
+      const msg = this.lang === 'ru'
+        ? 'Анкета успешно сохранена!'
+        : 'Anketa muvaffaqiyatli saqlandi!';
+      alert(msg);
+      window.location.href = 'index.html';
+    }
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>

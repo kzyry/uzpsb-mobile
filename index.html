@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Мониторинг — Мобильный</title>
+  <link rel="stylesheet" href="css/mobile.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="app" class="mobile-app">
+
+  <!-- Header -->
+  <div class="header">
+    <button class="header-back">&#8592;</button>
+    <div class="header-title">
+      <div class="header-title-main">Мониторинг кредитног...</div>
+      <div class="header-title-sub">Обеспечение</div>
+    </div>
+    <div class="header-actions">
+      <button class="header-icon-btn">&#9776;</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab" :class="{ active: activeTab === 0 }" @click="activeTab = 0">Объект задачи</button>
+    <button class="tab" :class="{ active: activeTab === 1 }" @click="activeTab = 1">Выездной мониторинг</button>
+  </div>
+
+  <!-- Tab: Объект задачи -->
+  <div class="content" v-if="activeTab === 0">
+    <div class="section-card">
+      <div class="section-card-title">Информация о задаче</div>
+      <div class="info-list">
+        <div class="info-item">
+          <span class="info-label">Номер задачи</span>
+          <span class="info-value">MON-2024-001847</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Дата создания</span>
+          <span class="info-value">15.01.2026</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Статус</span>
+          <span class="info-value"><span class="status-badge pending">В работе</span></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Тип мониторинга</span>
+          <span class="info-value">Инспекционный мониторинг</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Заёмщик</span>
+          <span class="info-value">ООО «GOLDEN TEXTILE»</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">ИНН</span>
+          <span class="info-value">305 124 879</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Филиал</span>
+          <span class="info-value">Ташкентский городской филиал</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Сумма кредита</span>
+          <span class="info-value">2 500 000 000 сум</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Срок исполнения</span>
+          <span class="info-value">28.02.2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Выездной мониторинг -->
+  <div class="content" v-if="activeTab === 1">
+
+    <!-- Акты по мониторингу -->
+    <div class="section-card">
+      <div class="section-card-title">Акты по мониторингу</div>
+      <div class="section-card-desc">Акт инвестиционного мониторинга (заполнен на 45%)</div>
+      <button class="btn btn-outline">Открыть акт</button>
+    </div>
+
+    <!-- RSCA вопросник -->
+    <div class="section-card">
+      <div class="section-card-title">RSCA вопросник</div>
+      <div class="section-card-desc">Стандартная анкета оценки рисков. Заполняется при выезде к клиенту.</div>
+      <div style="margin-bottom: 8px;">
+        <span class="status-badge pending">Не заполнен</span>
+      </div>
+      <a href="rsca.html" class="btn btn-outline">Заполнить анкету</a>
+    </div>
+
+    <!-- Результат мониторинга -->
+    <div class="section-card">
+      <div class="section-card-title">Результат мониторинга</div>
+
+      <div class="form-group">
+        <label class="form-label">Результат</label>
+        <select class="form-select" v-model="result">
+          <option value="">Выберите результат...</option>
+          <option value="positive">Положительный</option>
+          <option value="negative">Отрицательный</option>
+          <option value="conditional">Условно положительный</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Комментарий</label>
+        <textarea class="form-textarea" placeholder="Введите комментарий..." v-model="comment"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Button -->
+  <div class="bottom-bar">
+    <button class="btn btn-primary" @click="complete">Выполнить мониторинг</button>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      activeTab: 1,
+      result: '',
+      comment: ''
+    };
+  },
+  methods: {
+    complete() {
+      if (!this.result) {
+        alert('Выберите результат мониторинга');
+        return;
+      }
+      alert('Мониторинг выполнен успешно!');
+    }
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>
