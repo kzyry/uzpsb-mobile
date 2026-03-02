@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Акт инвестиционного мониторинга</title>
+  <link rel="stylesheet" href="css/mobile.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="app" class="mobile-app">
+
+  <!-- Header -->
+  <div class="header">
+    <button class="header-back" @click="goBack">&#8592;</button>
+    <div class="header-title">
+      <div class="header-title-main">Акт инвестиционного мон...</div>
+      <div class="header-title-sub">Кредит ID test5</div>
+    </div>
+    <div class="header-actions">
+      <button class="header-icon-btn">&#9776;</button>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Заполнение акта</span>
+      <span class="progress-count">{{ filledCount }} / {{ totalEditable }}</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <div class="questions-list">
+
+    <!-- ======= Section 0: Заголовок акта ======= -->
+    <div class="section-header" @click="sections[0].open = !sections[0].open">
+      <span class="section-header-num">0</span>
+      <span class="section-header-text">Заголовок акта</span>
+      <span class="section-chevron" :class="{ open: sections[0].open }"></span>
+    </div>
+    <template v-if="sections[0].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Наименование юр. лица</span>
+          <span class="info-value">{{ header.orgName }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">ЦБУ</span>
+          <span class="info-value">{{ header.cbu }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">ID клиента</span>
+          <span class="info-value">{{ header.clientId }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Номер кредита</span>
+          <span class="info-value">{{ header.creditNumber }}</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="form-group">
+          <label class="form-label">Территориальное управление</label>
+          <input type="text" class="other-input" v-model="header.branch" placeholder="Введите...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Сотрудник мониторинга</label>
+          <input type="text" class="other-input" v-model="header.employee" placeholder="ФИО сотрудника...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Дата мониторинга</label>
+          <input type="date" class="other-input" v-model="header.monitoringDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Курс USD</label>
+          <input type="text" class="other-input" v-model="header.rateUSD">
+        </div>
+        <div class="form-group" style="display:flex;gap:10px;">
+          <div style="flex:1;">
+            <label class="form-label">Курс EUR</label>
+            <input type="text" class="other-input" v-model="header.rateEUR">
+          </div>
+          <div style="flex:1;">
+            <label class="form-label">Курс RUB</label>
+            <input type="text" class="other-input" v-model="header.rateRUB">
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 1: Общая информация ======= -->
+    <div class="section-header" @click="sections[1].open = !sections[1].open">
+      <span class="section-header-num">1</span>
+      <span class="section-header-text">Общая информация</span>
+      <span class="section-chevron" :class="{ open: sections[1].open }"></span>
+    </div>
+    <template v-if="sections[1].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Валюта кредита</span>
+          <span class="info-value">{{ general.currency }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Сумма (номинал)</span>
+          <span class="info-value">{{ general.amountNominal }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Сумма (сум экв.)</span>
+          <span class="info-value">{{ general.amountUZS }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Остаток (номинал)</span>
+          <span class="info-value">{{ general.balanceNominal }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Остаток (сум экв.)</span>
+          <span class="info-value">{{ general.balanceUZS }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Дата договора</span>
+          <span class="info-value">{{ general.contractDate }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Дата погашения</span>
+          <span class="info-value">{{ general.maturityDate }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Срок кредита</span>
+          <span class="info-value">{{ general.creditTerm }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Цель кредита</span>
+          <span class="info-value">{{ general.purpose }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Сегмент клиента</span>
+          <span class="info-value">{{ general.segment }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Деятельность</span>
+          <span class="info-value">{{ general.activity }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Судебные разбирательства</span>
+          <span class="info-value">{{ general.courtCases }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Задолженность в МИБ</span>
+          <span class="info-value">{{ general.mibDebt }}</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="form-group">
+          <label class="form-label">Товары по кредиту</label>
+          <textarea class="form-textarea" placeholder="Введите..." v-model="general.goods"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Изменения учредителей</label>
+          <select class="form-select" v-model="general.founderChanges">
+            <option value="">Выберите...</option>
+            <option value="Да">Да</option>
+            <option value="Нет">Нет</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Вторичный р/счет</label>
+          <select class="form-select" v-model="general.secondaryAccount">
+            <option value="">Выберите...</option>
+            <option value="Да">Да</option>
+            <option value="Нет">Нет</option>
+          </select>
+        </div>
+      </div>
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Просроченная задолженность по погашенным кредитам</div>
+        <div class="mobile-table-empty">Нет записей</div>
+      </div>
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Просроченная задолженность по действующим кредитам</div>
+        <div class="mobile-table-empty">Нет записей</div>
+      </div>
+    </template>
+
+    <!-- ======= Section 2: Информация по имеющимся кредитам ======= -->
+    <div class="section-header" @click="sections[2].open = !sections[2].open">
+      <span class="section-header-num">2</span>
+      <span class="section-header-text">Информация по кредитам</span>
+      <span class="section-chevron" :class="{ open: sections[2].open }"></span>
+    </div>
+    <template v-if="sections[2].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Кредиты</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead>
+              <tr>
+                <th>Банк</th><th>Вид</th><th>Валюта</th><th>Выдача</th><th>Погашение</th>
+                <th>Сумма</th><th>Остаток</th><th>Проср. ОД</th><th>Проср. %</th>
+                <th>Ставка</th><th>Всего задолж.</th><th>Ср.мес. платёж</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(r, i) in creditsRows" :key="i">
+                <td>{{ r.bank }}</td><td>{{ r.type }}</td><td>{{ r.currency }}</td>
+                <td>{{ r.issueDate }}</td><td>{{ r.matDate }}</td><td>{{ r.amountNom }}</td>
+                <td>{{ r.balanceNom }}</td><td>{{ r.overdueOD }}</td><td>{{ r.overduePct }}</td>
+                <td>{{ r.rate }}%</td><td>{{ r.totalDebt }}</td><td>{{ r.avgPayment }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 3: Связанные предприятия ======= -->
+    <div class="section-header" @click="sections[3].open = !sections[3].open">
+      <span class="section-header-num">3</span>
+      <span class="section-header-text">Связанные предприятия</span>
+      <span class="section-chevron" :class="{ open: sections[3].open }"></span>
+    </div>
+    <template v-if="sections[3].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Связанные предприятия</div>
+        <div class="mobile-table-empty">Нет записей</div>
+      </div>
+    </template>
+
+    <!-- ======= Section 4: Финансовое положение ======= -->
+    <div class="section-header" @click="sections[4].open = !sections[4].open">
+      <span class="section-header-num">4</span>
+      <span class="section-header-text">Финансовое положение</span>
+      <span class="section-chevron" :class="{ open: sections[4].open }"></span>
+    </div>
+    <template v-if="sections[4].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Баланс (по нац. стандартам)</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead><tr><th>Показатель</th><th>01.01.2024</th><th>01.01.2025</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, i) in balanceRows" :key="i">
+                <td>{{ r.item }}</td><td>{{ r.period1 }}</td><td>{{ r.period2 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Форма №2 — Отчёт о финансовых результатах</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead><tr><th>Показатель</th><th>2023</th><th>2024</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, i) in incomeRows" :key="i">
+                <td>{{ r.item }}</td><td>{{ r.period1 }}</td><td>{{ r.period2 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 5: Долговая нагрузка ======= -->
+    <div class="section-header" @click="sections[5].open = !sections[5].open">
+      <span class="section-header-num">5</span>
+      <span class="section-header-text">Долговая нагрузка</span>
+      <span class="section-chevron" :class="{ open: sections[5].open }"></span>
+    </div>
+    <template v-if="sections[5].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Среднемесячный платёж</span>
+          <span class="info-value">{{ debtLoad.monthlyPayment }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Среднемесячный доход</span>
+          <span class="info-value">{{ debtLoad.monthlyIncome }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Кредитная нагрузка (%)</span>
+          <span class="info-value">{{ debtLoad.loadPercent }}</span>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 6: Обороты расчетного счёта ======= -->
+    <div class="section-header" @click="sections[6].open = !sections[6].open">
+      <span class="section-header-num">6</span>
+      <span class="section-header-text">Обороты расчетного счёта</span>
+      <span class="section-chevron" :class="{ open: sections[6].open }"></span>
+    </div>
+    <template v-if="sections[6].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Обороты за 12 месяцев</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead><tr><th>Период</th><th>Дебет</th><th>Кредит</th><th>Поступления</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, i) in turnoverRows" :key="i">
+                <td>{{ r.period }}</td><td>{{ r.debit }}</td><td>{{ r.credit }}</td><td>{{ r.income }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 7: Отчёт по НДС ======= -->
+    <div class="section-header" @click="sections[7].open = !sections[7].open">
+      <span class="section-header-num">7</span>
+      <span class="section-header-text">Отчёт по НДС</span>
+      <span class="section-chevron" :class="{ open: sections[7].open }"></span>
+    </div>
+    <template v-if="sections[7].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Выручка от реализации (НДС)</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead><tr><th>Период</th><th>Выручка от реализации</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, i) in vatRows" :key="i">
+                <td>{{ r.period }}</td><td>{{ r.revenue }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 8: Адрес деятельности ======= -->
+    <div class="section-header" @click="sections[8].open = !sections[8].open">
+      <span class="section-header-num">8</span>
+      <span class="section-header-text">Адрес деятельности</span>
+      <span class="section-chevron" :class="{ open: sections[8].open }"></span>
+    </div>
+    <template v-if="sections[8].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Фактический адрес</span>
+          <span class="info-value">{{ addressRows[0].address }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Право собственности</span>
+          <span class="info-value">{{ addressRows[0].ownership }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Общая площадь</span>
+          <span class="info-value">{{ addressRows[0].totalArea }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Площадь деятельности</span>
+          <span class="info-value">{{ addressRows[0].bizArea }}</span>
+        </div>
+        <div class="info-item" style="display:flex;flex-direction:row;gap:20px;">
+          <div>
+            <span class="info-label">Электричество</span>
+            <span class="info-value">{{ addressRows[0].electricity }}</span>
+          </div>
+          <div>
+            <span class="info-label">Газ</span>
+            <span class="info-value">{{ addressRows[0].gas }}</span>
+          </div>
+          <div>
+            <span class="info-label">Вода</span>
+            <span class="info-value">{{ addressRows[0].water }}</span>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 9: Картотека-2 ======= -->
+    <div class="section-header" @click="sections[9].open = !sections[9].open">
+      <span class="section-header-num">9</span>
+      <span class="section-header-text">Картотека-2</span>
+      <span class="section-chevron" :class="{ open: sections[9].open }"></span>
+    </div>
+    <template v-if="sections[9].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Сумма картотеки</span>
+          <span class="info-value">{{ kartoteka.amount }}</span>
+        </div>
+      </div>
+      <div class="field-card" v-if="Number(kartoteka.amount) > 0">
+        <div class="form-group">
+          <label class="form-label">Причина задолженности</label>
+          <textarea class="form-textarea" placeholder="Введите причину..." v-model="kartoteka.reason"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Сумма задолженности</label>
+          <input type="text" class="other-input" v-model="kartoteka.debtAmount" placeholder="Введите сумму...">
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 10: Исполнение решений ======= -->
+    <div class="section-header" @click="sections[10].open = !sections[10].open">
+      <span class="section-header-num">10</span>
+      <span class="section-header-text">Исполнение решений</span>
+      <span class="section-chevron" :class="{ open: sections[10].open }"></span>
+    </div>
+    <template v-if="sections[10].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Коллегиальный орган</span>
+          <span class="info-value">{{ decisions.body }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Дата и номер решения</span>
+          <span class="info-value">{{ decisions.decisionRef }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Условия решения</span>
+          <span class="info-value">{{ decisions.conditions }}</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="form-group">
+          <label class="form-label">Исполнение условий</label>
+          <textarea class="form-textarea" placeholder="Опишите исполнение условий..." v-model="decisions.execution"></textarea>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 11: Исполнение бизнес-плана ======= -->
+    <div class="section-header" @click="sections[11].open = !sections[11].open">
+      <span class="section-header-num">11</span>
+      <span class="section-header-text">Исполнение бизнес-плана</span>
+      <span class="section-chevron" :class="{ open: sections[11].open }"></span>
+    </div>
+    <template v-if="sections[11].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Исполнение бизнес-плана</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead>
+              <tr><th>Год</th><th>План (натур.)</th><th>План (денеж.)</th><th>Факт (натур.)</th><th>Факт (денеж.)</th><th>%</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="(r, i) in bizPlanRows" :key="i">
+                <td>{{ r.year }}</td><td>{{ r.planNat }}</td><td>{{ r.planMon }}</td>
+                <td>{{ r.factNat || '—' }}</td><td>{{ r.factMon || '—' }}</td><td>{{ r.pct || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 12: Ввод проекта ======= -->
+    <div class="section-header" @click="sections[12].open = !sections[12].open">
+      <span class="section-header-num">12</span>
+      <span class="section-header-text">Ввод проекта</span>
+      <span class="section-chevron" :class="{ open: sections[12].open }"></span>
+    </div>
+    <template v-if="sections[12].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Срок ввода (план)</span>
+          <span class="info-value">{{ projectLaunch.planDate }}</span>
+        </div>
+      </div>
+      <div class="field-card">
+        <div class="form-group">
+          <label class="form-label">Срок ввода (факт)</label>
+          <input type="text" class="other-input" v-model="projectLaunch.factDate" placeholder="Введите дату...">
+        </div>
+        <div class="form-group" v-if="!projectLaunch.factDate">
+          <label class="form-label">Причина невведения</label>
+          <textarea class="form-textarea" placeholder="Укажите причину..." v-model="projectLaunch.reason"></textarea>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 13: Обеспечение ======= -->
+    <div class="section-header" @click="sections[13].open = !sections[13].open">
+      <span class="section-header-num">13</span>
+      <span class="section-header-text">Обеспечение</span>
+      <span class="section-chevron" :class="{ open: sections[13].open }"></span>
+    </div>
+    <template v-if="sections[13].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Имущественное обеспечение</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead>
+              <tr><th>Вид имущества</th><th>Адрес</th><th>Послед. залог</th><th>Залог. стоимость</th><th>Покрытие</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="(r, i) in collateralPropRows" :key="i">
+                <td>{{ r.type }}</td><td>{{ r.address }}</td><td>{{ r.subsequent }}</td>
+                <td>{{ r.value }}</td><td>{{ r.coverage }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Неимущественное обеспечение</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead>
+              <tr><th>Вид</th><th>Наименование</th><th>Валюта</th><th>Сумма</th><th>Покрытие</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="(r, i) in collateralNonPropRows" :key="i">
+                <td>{{ r.type }}</td><td>{{ r.name }}</td><td>{{ r.currency }}</td>
+                <td>{{ r.amount }}</td><td>{{ r.coverage }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 14: Информация о проекте ======= -->
+    <div class="section-header" @click="sections[14].open = !sections[14].open">
+      <span class="section-header-num">14</span>
+      <span class="section-header-text">Информация о проекте</span>
+      <span class="section-chevron" :class="{ open: sections[14].open }"></span>
+    </div>
+    <template v-if="sections[14].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Цель проекта</span>
+          <span class="info-value">{{ project.goal }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Стоимость проекта</span>
+          <span class="info-value">{{ project.cost }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Адрес проекта</span>
+          <span class="info-value">{{ project.address }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Дата запуска</span>
+          <span class="info-value">{{ project.launchDate }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Мощность проекта</span>
+          <span class="info-value">{{ project.capacity }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Новые рабочие места</span>
+          <span class="info-value">{{ project.jobs }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Поставщики</span>
+          <span class="info-value">{{ project.suppliers }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Инфраструктура</span>
+          <span class="info-value">{{ project.infrastructure }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Инвестиции</span>
+          <span class="info-value">{{ project.investments }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Иностранные партнеры</span>
+          <span class="info-value">{{ project.foreignPartners }}</span>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 15: Освоение кредитных средств ======= -->
+    <div class="section-header" @click="sections[15].open = !sections[15].open">
+      <span class="section-header-num">15</span>
+      <span class="section-header-text">Освоение кредитных средств</span>
+      <span class="section-chevron" :class="{ open: sections[15].open }"></span>
+    </div>
+    <template v-if="sections[15].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Освоение кредитных средств</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead>
+              <tr><th>Получатель</th><th>Дата</th><th>Сумма</th><th>Дата акта</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="(r, i) in disbursementRows" :key="i">
+                <td>{{ r.recipient }}</td><td>{{ r.date }}</td><td>{{ r.amount }}</td><td>{{ r.actDate }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 16: Анализ экспорта ======= -->
+    <div class="section-header" @click="sections[16].open = !sections[16].open">
+      <span class="section-header-num">16</span>
+      <span class="section-header-text">Анализ экспорта</span>
+      <span class="section-chevron" :class="{ open: sections[16].open }"></span>
+    </div>
+    <template v-if="sections[16].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Анализ экспорта</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead><tr><th>Показатель</th><th>2023</th><th>2024</th><th>Изменение</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, i) in exportRows" :key="i">
+                <td>{{ r.indicator }}</td><td>{{ r.y2023 }}</td><td>{{ r.y2024 }}</td><td>{{ r.change }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 17: Изменения в условиях кредита ======= -->
+    <div class="section-header" @click="sections[17].open = !sections[17].open">
+      <span class="section-header-num">17</span>
+      <span class="section-header-text">Изменения в условиях кредита</span>
+      <span class="section-chevron" :class="{ open: sections[17].open }"></span>
+    </div>
+    <template v-if="sections[17].open">
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Изменения в условиях кредита</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead><tr><th>Тип изменения</th><th>Количество</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, i) in changesRows" :key="i">
+                <td>{{ r.type }}</td><td>{{ r.count }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 18: Данные поручителя ======= -->
+    <div class="section-header" @click="sections[18].open = !sections[18].open">
+      <span class="section-header-num">18</span>
+      <span class="section-header-text">Данные поручителя</span>
+      <span class="section-chevron" :class="{ open: sections[18].open }"></span>
+    </div>
+    <template v-if="sections[18].open">
+      <div class="field-card">
+        <div class="info-item">
+          <span class="info-label">Наименование поручителя</span>
+          <span class="info-value">{{ guarantor.name }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">ИНН</span>
+          <span class="info-value">{{ guarantor.inn }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Вид деятельности</span>
+          <span class="info-value">{{ guarantor.activity }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Адрес</span>
+          <span class="info-value">{{ guarantor.address }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Обслуживающий банк</span>
+          <span class="info-value">{{ guarantor.bank }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Сумма поручительства</span>
+          <span class="info-value">{{ guarantor.amount }}</span>
+        </div>
+      </div>
+      <div class="mobile-table-card">
+        <div class="mobile-table-title">Финансовый анализ поручителя</div>
+        <div class="mobile-table-scroll">
+          <table class="mobile-table">
+            <thead><tr><th>Показатель</th><th>Значение</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, i) in guarantorFinRows" :key="i">
+                <td>{{ r.indicator }}</td><td>{{ r.value }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 19: Проблемы и предложения ======= -->
+    <div class="section-header" @click="sections[19].open = !sections[19].open">
+      <span class="section-header-num">19</span>
+      <span class="section-header-text">Проблемы и предложения</span>
+      <span class="section-chevron" :class="{ open: sections[19].open }"></span>
+    </div>
+    <template v-if="sections[19].open">
+      <div class="field-card">
+        <div class="form-group">
+          <label class="form-label">По решению КО</label>
+          <textarea class="form-textarea" placeholder="Введите..." v-model="problems.ko"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">По кредитным долгам</label>
+          <textarea class="form-textarea" placeholder="Введите..." v-model="problems.debts"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">По результатам мониторинга</label>
+          <textarea class="form-textarea" placeholder="Введите..." v-model="problems.monitoring"></textarea>
+        </div>
+      </div>
+    </template>
+
+    <!-- ======= Section 20: Заключение ======= -->
+    <div class="section-header" @click="sections[20].open = !sections[20].open">
+      <span class="section-header-num">20</span>
+      <span class="section-header-text">Заключение</span>
+      <span class="section-chevron" :class="{ open: sections[20].open }"></span>
+    </div>
+    <template v-if="sections[20].open">
+      <div class="field-card">
+        <div class="form-group">
+          <label class="form-label">Общий вывод</label>
+          <textarea class="form-textarea" style="min-height:120px;" placeholder="Введите заключение..." v-model="conclusion"></textarea>
+        </div>
+      </div>
+    </template>
+
+  </div>
+
+  <!-- Bottom Button -->
+  <div class="bottom-bar">
+    <button class="btn btn-primary" @click="save">Сохранить акт</button>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>
+const { createApp, reactive, ref, computed } = Vue;
+
+createApp({
+  setup() {
+    // Collapsible sections state
+    const sections = reactive([
+      { open: true },   // 0: Заголовок акта
+      { open: false },  // 1: Общая информация
+      { open: false },  // 2: Информация по кредитам
+      { open: false },  // 3: Связанные предприятия
+      { open: false },  // 4: Финансовое положение
+      { open: false },  // 5: Долговая нагрузка
+      { open: false },  // 6: Обороты
+      { open: false },  // 7: НДС
+      { open: false },  // 8: Адрес
+      { open: false },  // 9: Картотека-2
+      { open: false },  // 10: Исполнение решений
+      { open: false },  // 11: Бизнес-план
+      { open: false },  // 12: Ввод проекта
+      { open: false },  // 13: Обеспечение
+      { open: false },  // 14: Информация о проекте
+      { open: false },  // 15: Освоение кредитных средств
+      { open: false },  // 16: Анализ экспорта
+      { open: false },  // 17: Изменения условий
+      { open: false },  // 18: Данные поручителя
+      { open: false },  // 19: Проблемы и предложения
+      { open: false }   // 20: Заключение
+    ]);
+
+    // === Section 0: Header ===
+    const header = reactive({
+      orgName: 'ООО "Прогресс Текстиль"',
+      branch: '',
+      cbu: 'ЦБУ Мирзо-Улугбек',
+      employee: '',
+      monitoringDate: '',
+      clientId: 'CL-00451',
+      creditNumber: '91000',
+      rateUSD: '12 850.00',
+      rateEUR: '13 920.00',
+      rateRUB: '132.50'
+    });
+
+    // === Section 1: General ===
+    const general = reactive({
+      currency: 'USD',
+      amountNominal: '2 500 000.00',
+      amountUZS: '32 125 000 000',
+      balanceNominal: '1 800 000.00',
+      balanceUZS: '23 130 000 000',
+      contractDate: '15.03.2022',
+      maturityDate: '15.03.2029',
+      creditTerm: '84 мес.',
+      purpose: 'Модернизация текстильного производства и приобретение нового оборудования',
+      goods: '',
+      segment: 'Средний бизнес',
+      activity: 'Текстильное производство',
+      courtCases: 'Нет',
+      mibDebt: 'Нет',
+      founderChanges: '',
+      secondaryAccount: ''
+    });
+
+    // === Section 2: Credits ===
+    const creditsRows = [
+      { bank: 'УзПСБ', type: 'Инвестиционный', currency: 'USD', issueDate: '15.03.2022', matDate: '15.03.2029', amountNom: '2 500 000', balanceNom: '1 800 000', overdueOD: '0', overduePct: '0', rate: '8', totalDebt: '1 800 000', avgPayment: '42 000' }
+    ];
+
+    // === Section 4: Financial position ===
+    const balanceRows = [
+      { item: 'Основные средства', period1: '850 000 000', period2: '1 120 000 000' },
+      { item: 'Оборотные активы', period1: '540 000 000', period2: '620 000 000' },
+      { item: 'Запасы', period1: '180 000 000', period2: '210 000 000' },
+      { item: 'Дебиторская задолженность', period1: '220 000 000', period2: '260 000 000' },
+      { item: 'Денежные средства', period1: '75 000 000', period2: '85 000 000' },
+      { item: 'Итого активы', period1: '1 390 000 000', period2: '1 740 000 000' },
+      { item: 'Собственный капитал', period1: '520 000 000', period2: '610 000 000' },
+      { item: 'Долгосрочные обязательства', period1: '580 000 000', period2: '780 000 000' },
+      { item: 'Краткосрочные обязательства', period1: '290 000 000', period2: '350 000 000' },
+      { item: 'Итого пассивы', period1: '1 390 000 000', period2: '1 740 000 000' }
+    ];
+    const incomeRows = [
+      { item: 'Выручка от реализации', period1: '2 800 000 000', period2: '3 400 000 000' },
+      { item: 'Себестоимость', period1: '2 100 000 000', period2: '2 500 000 000' },
+      { item: 'Валовая прибыль', period1: '700 000 000', period2: '900 000 000' },
+      { item: 'Операционные расходы', period1: '250 000 000', period2: '310 000 000' },
+      { item: 'Прибыль от основной деятельности', period1: '450 000 000', period2: '590 000 000' },
+      { item: 'Чистая прибыль', period1: '320 000 000', period2: '430 000 000' }
+    ];
+
+    // === Section 5: Debt load ===
+    const debtLoad = reactive({
+      monthlyPayment: '540 000 000',
+      monthlyIncome: '283 000 000',
+      loadPercent: '19.1%'
+    });
+
+    // === Section 6: Account turnover ===
+    const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const turnoverRows = months.map(m => ({
+      period: m + ' 2024', debit: '280 000 000', credit: '275 000 000', income: '240 000 000'
+    }));
+
+    // === Section 7: VAT ===
+    const vatRows = months.map(m => ({
+      period: m + ' 2024', revenue: '283 000 000'
+    }));
+
+    // === Section 8: Address ===
+    const addressRows = [
+      { address: 'г. Ташкент, Мирзо-Улугбекский р-н, ул. Буюк Ипак Йули, 45', ownership: 'Собственность', totalArea: '3 500 м²', bizArea: '2 800 м²', electricity: 'Да', gas: 'Да', water: 'Да' }
+    ];
+
+    // === Section 9: Kartoteka-2 ===
+    const kartoteka = reactive({ amount: '0', reason: '', debtAmount: '' });
+
+    // === Section 10: Decisions ===
+    const decisions = reactive({
+      body: 'Кредитный комитет',
+      decisionRef: '№ 112 от 10.02.2022',
+      conditions: 'Обеспечить ввод проекта в эксплуатацию до 15.03.2025 и создание не менее 50 рабочих мест',
+      execution: ''
+    });
+
+    // === Section 11: Business plan ===
+    const bizPlanRows = [
+      { year: '2023', planNat: '1 200 т', planMon: '2 400 000 000', factNat: '1 100 т', factMon: '2 200 000 000', pct: '91.7%' },
+      { year: '2024', planNat: '1 500 т', planMon: '3 200 000 000', factNat: '1 450 т', factMon: '3 100 000 000', pct: '96.9%' },
+      { year: '2025', planNat: '2 000 т', planMon: '4 500 000 000', factNat: '', factMon: '', pct: '' },
+      { year: '2026', planNat: '2 500 т', planMon: '5 800 000 000', factNat: '', factMon: '', pct: '' },
+      { year: '2027', planNat: '3 000 т', planMon: '7 200 000 000', factNat: '', factMon: '', pct: '' },
+      { year: '2028', planNat: '3 200 т', planMon: '8 000 000 000', factNat: '', factMon: '', pct: '' },
+      { year: '2029', planNat: '3 500 т', planMon: '9 000 000 000', factNat: '', factMon: '', pct: '' }
+    ];
+
+    // === Section 12: Project launch ===
+    const projectLaunch = reactive({ planDate: '15.03.2025', factDate: '', reason: '' });
+
+    // === Section 13: Collateral ===
+    const collateralPropRows = [
+      { type: 'Здание производственного цеха', address: 'г. Ташкент, ул. Буюк Ипак Йули, 45', subsequent: 'Нет', value: '18 000 000 000', coverage: '77.8%' },
+      { type: 'Оборудование (линия прядения)', address: 'г. Ташкент, ул. Буюк Ипак Йули, 45', subsequent: 'Нет', value: '8 500 000 000', coverage: '36.7%' }
+    ];
+    const collateralNonPropRows = [
+      { type: 'Поручительство юр. лица', name: 'ООО "Текстиль Холдинг"', currency: 'USD', amount: '1 500 000', coverage: '60.0%' }
+    ];
+
+    // === Section 14: Project info ===
+    const project = reactive({
+      goal: 'Модернизация текстильного производства с установкой автоматизированной линии прядения и ткачества для выпуска экспортоориентированной продукции',
+      cost: '3 200 000 USD',
+      address: 'г. Ташкент, Мирзо-Улугбекский р-н, ул. Буюк Ипак Йули, 45',
+      launchDate: '15.03.2025',
+      capacity: '3 500 тонн/год',
+      jobs: '50',
+      suppliers: 'Rieter AG (Швейцария), Picanol NV (Бельгия)',
+      infrastructure: 'Да',
+      investments: '3 200 000 USD',
+      foreignPartners: 'Rieter AG'
+    });
+
+    // === Section 15: Disbursement ===
+    const disbursementRows = [
+      { recipient: 'Rieter AG', date: '20.04.2022', amount: '1 800 000 USD', actDate: '15.06.2022' },
+      { recipient: 'Picanol NV', date: '15.07.2022', amount: '700 000 USD', actDate: '20.09.2022' }
+    ];
+
+    // === Section 16: Export ===
+    const exportRows = [
+      { indicator: 'Объём экспорта (тонн)', y2023: '320', y2024: '480', change: '+50.0%' },
+      { indicator: 'Выручка от экспорта (USD)', y2023: '960 000', y2024: '1 520 000', change: '+58.3%' },
+      { indicator: 'Доля экспорта в выручке', y2023: '28%', y2024: '35%', change: '+7 п.п.' }
+    ];
+
+    // === Section 17: Changes ===
+    const changesRows = [
+      { type: 'График платежей', count: '0' },
+      { type: 'Обеспечение', count: '0' },
+      { type: 'Цель кредита', count: '0' },
+      { type: 'Процентная ставка', count: '1' },
+      { type: 'Валюта', count: '0' },
+      { type: 'Сумма', count: '0' }
+    ];
+
+    // === Section 18: Guarantor ===
+    const guarantor = reactive({
+      name: 'ООО "Текстиль Холдинг"',
+      inn: '301234567',
+      activity: 'Торговля текстилем',
+      address: 'г. Ташкент, Юнусабадский р-н, ул. Амира Темура, 12',
+      bank: 'УзПСБ',
+      amount: '1 500 000 USD'
+    });
+    const guarantorFinRows = [
+      { indicator: 'Выручка (2024)', value: '5 200 000 000 UZS' },
+      { indicator: 'Чистая прибыль (2024)', value: '680 000 000 UZS' },
+      { indicator: 'Собственный капитал', value: '1 800 000 000 UZS' },
+      { indicator: 'Коэффициент покрытия', value: '1.45' },
+      { indicator: 'Коэффициент автономии', value: '0.52' }
+    ];
+
+    // === Section 19: Problems ===
+    const problems = reactive({ ko: '', debts: '', monitoring: '' });
+
+    // === Section 20: Conclusion ===
+    const conclusion = ref('');
+
+    // === Progress ===
+    const editableFields = computed(() => [
+      header.branch, header.employee, header.monitoringDate,
+      header.rateUSD, header.rateEUR, header.rateRUB,
+      general.goods, general.founderChanges, general.secondaryAccount,
+      decisions.execution,
+      projectLaunch.factDate, projectLaunch.reason,
+      problems.ko, problems.debts, problems.monitoring,
+      conclusion.value
+    ]);
+
+    const totalEditable = computed(() => editableFields.value.length);
+
+    const filledCount = computed(() => {
+      return editableFields.value.filter(v => v && String(v).trim() !== '').length;
+    });
+
+    const progressPercent = computed(() => {
+      if (totalEditable.value === 0) return 0;
+      return Math.round((filledCount.value / totalEditable.value) * 100);
+    });
+
+    // === Actions ===
+    function goBack() {
+      window.location.href = 'index.html';
+    }
+
+    function save() {
+      if (filledCount.value < totalEditable.value) {
+        const remaining = totalEditable.value - filledCount.value;
+        if (!confirm('Не все поля заполнены (осталось: ' + remaining + '). Сохранить как черновик?')) return;
+      }
+      alert('Акт успешно сохранён!');
+      window.location.href = 'index.html';
+    }
+
+    return {
+      sections,
+      header, general,
+      creditsRows,
+      balanceRows, incomeRows,
+      debtLoad,
+      turnoverRows, vatRows,
+      addressRows,
+      kartoteka, decisions,
+      bizPlanRows,
+      projectLaunch,
+      collateralPropRows, collateralNonPropRows,
+      project,
+      disbursementRows,
+      exportRows, changesRows,
+      guarantor, guarantorFinRows,
+      problems, conclusion,
+      totalEditable, filledCount, progressPercent,
+      goBack, save
+    };
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>
